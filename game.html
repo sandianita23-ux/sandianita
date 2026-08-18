@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelelawar Memakan Buah 🦇</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(#09001a, #170044, #300060);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .game-container {
+            width: 900px;
+            max-width: 95vw;
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+            font-size: 32px;
+            text-shadow: 0 0 15px #b66cff;
+        }
+
+        .info {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 12px 20px;
+            border-radius: 12px 12px 0 0;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        #game {
+            position: relative;
+            width: 100%;
+            height: 550px;
+            overflow: hidden;
+            border: 4px solid #8b5cf6;
+            border-radius: 0 0 15px 15px;
+            background:
+                radial-gradient(circle at 15% 20%, white 1px, transparent 2px),
+                radial-gradient(circle at 70% 15%, white 1px, transparent 2px),
+                radial-gradient(circle at 40% 35%, white 1px, transparent 2px),
+                radial-gradient(circle at 90% 40%, white 1px, transparent 2px),
+                radial-gradient(circle at 25% 70%, white 1px, transparent 2px),
+                linear-gradient(#080014, #17002f);
+            background-size: 150px 120px, 220px 170px, 180px 140px,
+                             250px 200px, 190px 180px, auto;
+        }
+
+        /* Bulan */
+        .moon {
+            position: absolute;
+            top: 30px;
+            right: 50px;
+            width: 80px;
+            height: 80px;
+            background: #fff6bd;
+            border-radius: 50%;
+            box-shadow: 0 0 30px #fff6bd;
+        }
+
+        .moon::after {
+            content: "";
+            position: absolute;
+            top: -5px;
+            left: 20px;
+            width: 75px;
+            height: 75px;
+            background: #080014;
+            border-radius: 50%;
+        }
+
+        /* Kelelawar */
+        #bat {
+            position: absolute;
+            width: 90px;
+            height: 70px;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 65px;
+            user-select: none;
+            z-index: 10;
+            filter: drop-shadow(0 0 8px #c084fc);
+        }
+
+        /* Buah */
+        .fruit {
+            position: absolute;
+            font-size: 42px;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            z-index: 5;
+            animation: rotateFruit 1s linear infinite;
+        }
+
+        @keyframes rotateFruit {
+            0% {
+                transform: rotate(-10deg);
+            }
+            50% {
+                transform: rotate(10deg);
+            }
+            100% {
+                transform: rotate(-10deg);
+            }
+        }
+
+        /* Tanaman bawah */
+        .ground {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 25px;
+            background: #142e16;
+            border-top: 3px solid #27632a;
+        }
+
+        .controls {
+            margin-top: 15px;
+            color: #ddd;
+            font-size: 15px;
+        }
+
+        button {
+            margin-top: 12px;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            background: #8b5cf6;
+            color: white;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #a78bfa;
+            transform: scale(1.05);
+        }
+
+        #gameOver {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 100;
+        }
+
+        #gameOver h2 {
+            font-size: 45px;
+            color: #ff5c5c;
+            margin-bottom: 10px;
+            text-shadow: 0 0 15px red;
+        }
+
+        #gameOver p {
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .instructions {
+            margin-top: 8px;
+            color: #c9b8ff;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="game-container">
+
+    <h1>🦇 Kelelawar Memakan Buah 🍎</h1>
+
+    <div class="info">
+        <div>⭐ Skor: <span id="score">0</span></div>
+        <div>❤️ Nyawa: <span id="lives">3</span></div>
+        <div>🏆 Level: <span id="level">1</span></div>
+    </div>
+
+    <div id="game">
+
+        <div class="moon"></div>
+
+        <div id="bat">🦇</div>
+
+        <div class="ground"></div>
+
+        <div id="gameOver">
+            <h2>GAME OVER!</h2>
+            <p>Skor kamu: <span id="finalScore">0</span></p>
+            <button onclick="restartGame()">🔄 Main Lagi</button>
+        </div>
+
+    </div>
+
+    <div class="controls">
+        Gunakan tombol <b>← →</b> atau <b>A / D</b> untuk menggerakkan kelelawar.
+    </div>
+
+    <div class="instructions">
+        🍎 Makan buah yang jatuh untuk mendapatkan skor!
+    </div>
+
+    <button onclick="restartGame()">🎮 Mulai / Ulangi Game</button>
+
+</div>
+
+
+<script>
+
+    // =========================
+    // VARIABEL GAME
+    // =========================
+
+    const game = document.getElementById("game");
+    const bat = document.getElementById("bat");
+
+    const scoreText = document.getElementById("score");
+    const livesText = document.getElementById("lives");
+    const levelText = document.getElementById("level");
+
+    const gameOverScreen = document.getElementById("gameOver");
+    const finalScore = document.getElementById("finalScore");
+
+    let score = 0;
+    let lives = 3;
+    let level = 1;
+
+    let batX = 50;
+
+    let fruits = [];
+
+    let gameRunning = false;
+
+    let spawnTimer;
+    let gameLoop;
+
+
+    // =========================
+    // DATA BUAH
+    // =========================
+
+    const fruitTypes = [
+        "🍎",
+        "🍊",
+        "🍉",
+        "🍇",
+        "🍓",
+        "🍌",
+        "🍍"
+    ];
+
+
+    // =========================
+    // POSISI KELELAWAR
+    // =========================
+
+    function updateBat() {
+
+        bat.style.left = batX + "%";
+
+    }
+
+
+    // =========================
+    // KONTROL KEYBOARD
+    // =========================
+
+    document.addEventListener("keydown", function(event) {
+
+        if (!gameRunning) return;
+
+        if (
+            event.key === "ArrowLeft" ||
+            event.key.toLowerCase() === "a"
+        ) {
+
+            batX -= 5;
+
+            if (batX < 5) {
+                batX = 5;
+            }
+
+            updateBat();
+        }
+
+
+        if (
+            event.key === "ArrowRight" ||
+            event.key.toLowerCase() === "d"
+        ) {
+
+            batX += 5;
+
+            if (batX > 95) {
+                batX = 95;
+            }
+
+            updateBat();
+        }
+
+    });
+
+
+    // =========================
+    // KONTROL MOUSE
+    // =========================
+
+    game.addEventListener("mousemove", function(event) {
+
+        if (!gameRunning) return;
+
+        const rect = game.getBoundingClientRect();
+
+        let mouseX = event.clientX - rect.left;
+
+        batX = (mouseX / rect.width) * 100;
+
+        if (batX < 5) batX = 5;
+        if (batX > 95) batX = 95;
+
+        updateBat();
+
+    });
+
+
+    // =========================
+    // MEMBUAT BUAH
+    // =========================
+
+    function createFruit() {
+
+        if (!gameRunning) return;
+
+        const fruit = document.createElement("div");
+
+        fruit.classList.add("fruit");
+
+        const randomFruit =
+            fruitTypes[
+                Math.floor(Math.random() * fruitTypes.length)
+            ];
+
+        fruit.textContent = randomFruit;
+
+        const gameWidth = game.clientWidth;
+
+        const x =
+            Math.random() *
+            (gameWidth - 60);
+
+        fruit.style.left = x + "px";
+
+        fruit.style.top = "-60px";
+
+        game.appendChild(fruit);
+
+        fruits.push({
+            element: fruit,
+            x: x,
+            y: -60,
+            speed: 2 + level * 0.5
+        });
+
+    }
+
+
+    // =========================
+    // LOOP GAME
+    // =========================
+
+    function updateGame() {
+
+        if (!gameRunning) return;
+
+        const batRect = bat.getBoundingClientRect();
+
+        fruits.forEach((fruit, index) => {
+
+            fruit.y += fruit.speed;
+
+            fruit.element.style.top =
+                fruit.y + "px";
+
+
+            const fruitRect =
+                fruit.element.getBoundingClientRect();
+
+
+            // =========================
+            // CEK TABRAKAN
+            // =========================
+
+            if (
+                fruitRect.left < batRect.right &&
+                fruitRect.right > batRect.left &&
+                fruitRect.top < batRect.bottom &&
+                fruitRect.bottom > batRect.top
+            ) {
+
+                // Buah berhasil dimakan
+                score++;
+
+                scoreText.textContent = score;
+
+                fruit.element.remove();
+
+                fruits.splice(index, 1);
+
+
+                // Naik level setiap 10 skor
+                if (score % 10 === 0) {
+
+                    level++;
+
+                    levelText.textContent = level;
+
+                }
+
+                return;
+            }
+
+
+            // =========================
+            // BUAH JATUH KE BAWAH
+            // =========================
+
+            if (fruit.y > game.clientHeight) {
+
+                fruit.element.remove();
+
+                fruits.splice(index, 1);
+
+                lives--;
+
+                livesText.textContent = lives;
+
+
+                if (lives <= 0) {
+
+                    endGame();
+
+                }
+
+            }
+
+        });
+
+        gameLoop = requestAnimationFrame(updateGame);
+
+    }
+
+
+    // =========================
+    // GAME OVER
+    // =========================
+
+    function endGame() {
+
+        gameRunning = false;
+
+        cancelAnimationFrame(gameLoop);
+
+        clearInterval(spawnTimer);
+
+        finalScore.textContent = score;
+
+        gameOverScreen.style.display = "flex";
+
+    }
+
+
+    // =========================
+    // MULAI GAME
+    // =========================
+
+    function startGame() {
+
+        gameRunning = true;
+
+        gameOverScreen.style.display = "none";
+
+        clearInterval(spawnTimer);
+
+        spawnTimer = setInterval(
+            createFruit,
+            Math.max(400, 1200 - level * 80)
+        );
+
+        updateGame();
+
+    }
+
+
+    // =========================
+    // RESTART GAME
+    // =========================
+
+    function restartGame() {
+
+        // Hapus semua buah
+        fruits.forEach(function(fruit) {
+
+            fruit.element.remove();
+
+        });
+
+        fruits = [];
+
+
+        // Reset data
+        score = 0;
+        lives = 3;
+        level = 1;
+        batX = 50;
+
+
+        scoreText.textContent = score;
+        livesText.textContent = lives;
+        levelText.textContent = level;
+
+
+        updateBat();
+
+        clearInterval(spawnTimer);
+
+        cancelAnimationFrame(gameLoop);
+
+        startGame();
+
+    }
+
+
+    // =========================
+    // MULAI OTOMATIS
+    // =========================
+
+    updateBat();
+
+    startGame();
+
+</script>
+
+</body>
+</html>
